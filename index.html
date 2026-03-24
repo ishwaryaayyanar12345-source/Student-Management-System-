@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+    <style>
+        body { font-family: Arial; text-align: center; }
+        input { padding: 8px; margin: 5px; }
+        table { margin: auto; border-collapse: collapse; }
+        th, td { padding: 10px; border: 1px solid black; }
+        button { padding: 8px; }
+    </style>
+</head>
+<body>
+
+<h2>Student Management System</h2>
+
+<!-- LOGIN -->
+<div id="loginDiv">
+    <h3>Login</h3>
+    <input type="text" id="username" placeholder="Username"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button onclick="login()">Login</button>
+    <p id="loginMsg"></p>
+</div>
+
+<!-- MAIN SYSTEM -->
+<div id="mainDiv" style="display:none;">
+    <h3>Welcome Admin</h3>
+    <button onclick="logout()">Logout</button>
+
+    <h3>Add Student</h3>
+    <input type="text" id="name" placeholder="Name">
+    <input type="text" id="email" placeholder="Email">
+    <input type="text" id="course" placeholder="Course">
+    <button onclick="addStudent()">Add</button>
+
+    <h3>Student List</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Name</th><th>Email</th><th>Course</th><th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</div>
+
+<script>
+// Default login
+const USER = "admin";
+const PASS = "admin123";
+
+// Load students from local storage
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+// LOGIN FUNCTION
+function login() {
+    let u = document.getElementById("username").value;
+    let p = document.getElementById("password").value;
+
+    if (u === USER && p === PASS) {
+        document.getElementById("loginDiv").style.display = "none";
+        document.getElementById("mainDiv").style.display = "block";
+        displayStudents();
+    } else {
+        document.getElementById("loginMsg").innerText = "Invalid Login!";
+    }
+}
+
+// LOGOUT
+function logout() {
+    location.reload();
+}
+
+// ADD STUDENT
+function addStudent() {
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let course = document.getElementById("course").value;
+
+    if (name === "" || email === "" || course === "") {
+        alert("Fill all fields!");
+        return;
+    }
+
+    let student = {
+        id: Date.now(),
+        name,
+        email,
+        course
+    };
+
+    students.push(student);
+    localStorage.setItem("students", JSON.stringify(students));
+
+    displayStudents();
+}
+
+// DISPLAY STUDENTS
+function displayStudents() {
+    let table = document.getElementById("studentTable");
+    table.innerHTML = "";
+
+    students.forEach((s, index) => {
+        table.innerHTML += `
+        <tr>
+            <td>${s.id}</td>
+            <td>${s.name}</td>
+            <td>${s.email}</td>
+            <td>${s.course}</td>
+            <td>
+                <button onclick="editStudent(${index})">Edit</button>
+                <button onclick="deleteStudent(${index})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+// DELETE
+function deleteStudent(index) {
+    students.splice(index, 1);
+    localStorage.setItem("students", JSON.stringify(students));
+    displayStudents();
+}
+
+// EDIT
+function editStudent(index) {
+    let s = students[index];
+
+    document.getElementById("name").value = s.name;
+    document.getElementById("email").value = s.email;
+    document.getElementById("course").value = s.course;
+
+    students.splice(index, 1);
+    localStorage.setItem("students", JSON.stringify(students));
+    displayStudents();
+}
+</script>
+
+</body>
+</html>
